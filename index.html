@@ -256,8 +256,15 @@
     flex-shrink: 0;
   }
 
+  .set-neta-list {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text-sub);
+  }
+
   .set-subtotal {
-    margin-top: 6px;
+    margin-top: 4px;
     font-size: 12px;
     color: var(--accent);
     font-weight: 700;
@@ -624,6 +631,7 @@
       const optionsHtml = s.servingsOptions.map(opt =>
         `<option value="${opt}" ${opt === sel.serving ? 'selected' : ''}>${opt}人前（${opt * s.piecesPerServing}貫）</option>`
       ).join('');
+      const netaNames = s.neta.map(n => n.name).join('・');
       return `
         <div class="set-item">
           <div class="set-top">
@@ -640,6 +648,7 @@
               <button type="button" onclick="changeQty('${s.id}', 1)">＋</button>
             </div>
           </div>
+          <div class="set-neta-list">ネタ：${netaNames}</div>
           ${sel.qty > 0 ? `<div class="set-subtotal">小計：${subPieces}貫（${sel.qty}皿）</div>` : ''}
         </div>
       `;
