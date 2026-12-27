@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>スシロー お持ち帰り貫数シミュレーター</title>
 <style>
   :root {
@@ -22,6 +22,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  html, body {
+    touch-action: manipulation;
+  }
+
   body {
     margin: 0;
     padding: 0 0 88px 0;
@@ -30,6 +34,12 @@
     font-family: 'BIZ UDPGothic', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
     line-height: 1.5;
     font-size: 15px;
+  }
+
+  button, select {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .sticky-header {
@@ -165,8 +175,8 @@
   }
 
   .stepper button {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border: none;
     background: var(--bg);
     color: var(--text-main);
@@ -229,20 +239,20 @@
   }
 
   .serving-select {
-    height: 40px;
+    height: 44px;
     padding: 0 10px;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: var(--surface);
     color: var(--text-main);
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     font-family: inherit;
     flex: 1;
   }
 
   .set-controls .stepper {
-    width: 128px;
+    width: 132px;
     flex-shrink: 0;
   }
 
