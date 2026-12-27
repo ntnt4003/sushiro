@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>スシロー お持ち帰り貫数シミュレーター</title>
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --text-main: #1C1917;
+    --text-sub: #57534E;
+    --accent: #B91C1C;
+    --accent-soft: #FEF2F2;
+    --border: #E7E5E4;
+    --ok: #15803D;
+    --warn: #B45309;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0 0 88px 0;
+    background-color: var(--bg);
+    color: var(--text-main);
+    font-family: 'BIZ UDPGothic', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--text-main);
+    color: #FFFFFF;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .app-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #F7F5F0;
+  }
+
+  .status-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 8px 4px;
+  }
+
+  .summary-item .label {
+    font-size: 11px;
+    color: #D6D3D1;
+    display: block;
+  }
+
+  .summary-item .val {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summary-item .unit {
+    font-size: 11px;
+    font-weight: 400;
+    margin-left: 2px;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .reset-btn:active {
+    background: var(--bg);
+  }
+
+  .people-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .people-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .people-label {
+    font-size: 13px;
+    color: var(--text-sub);
+    font-weight: 700;
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .stepper button {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: var(--bg);
+    color: var(--text-main);
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+  }
+
+  .stepper button:active {
+    background: var(--border);
+  }
+
+  .stepper .count {
+    flex: 1;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .set-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .set-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .set-item:first-child {
+    padding-top: 0;
+  }
+
+  .set-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .set-name {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .set-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  .set-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .serving-select {
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    flex: 1;
+  }
+
+  .set-controls .stepper {
+    width: 128px;
+    flex-shrink: 0;
+  }
+
+  .set-subtotal {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cat-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .cat-bar-bg {
+    height: 8px;
+    background: var(--bg);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .cat-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.2s ease;
+  }
+
+  .neta-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .neta-table th,
+  .neta-table td {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .neta-table th {
+    font-size: 12px;
+    color: var(--text-sub);
+    font-weight: 700;
+  }
+
+  .neta-table td.num,
+  .neta-table th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .neta-table td.qty {
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .neta-cat-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--bg);
+    color: var(--text-sub);
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .empty-msg {
+    text-align: center;
+    color: var(--text-sub);
+    padding: 16px 0;
+    font-size: 14px;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+  }
+
+  .btn-primary {
+    flex: 1;
+    height: 46px;
+    background: var(--accent);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-primary:active {
+    opacity: 0.9;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-main);
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<header class="sticky-header">
+  <div class="header-top">
+    <div class="app-title">スシロー 貫数シミュレーター</div>
+    <div id="volumeBadge" class="status-badge">たっぷり</div>
+  </div>
+  <div class="summary-grid">
+    <div class="summary-item">
+      <span class="label">合計貫数</span>
+      <span class="val" id="totalPieces">0</span><span class="unit">貫</span>
+    </div>
+    <div class="summary-item">
+      <span class="label">1人あたり</span>
+      <span class="val" id="perPerson">0</span><span class="unit">貫</span>
+    </div>
+    <div class="summary-item">
+      <span class="label">回転寿司換算</span>
+      <span class="val" id="perPersonPlates">0</span><span class="unit">皿</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">人数設定（合計 <span id="totalPeople">10</span>人）</h2>
+    </div>
+    <div class="people-row">
+      <div class="people-box">
+        <span class="people-label">大人</span>
+        <div class="stepper">
+          <button type="button" onclick="changePeople('adults', -1)">−</button>
+          <span class="count" id="adultsCount">4</span>
+          <button type="button" onclick="changePeople('adults', 1)">＋</button>
+        </div>
+      </div>
+      <div class="people-box">
+        <span class="people-label">子ども</span>
+        <div class="stepper">
+          <button type="button" onclick="changePeople('kids', -1)">−</button>
+          <span class="count" id="kidsCount">6</span>
+          <button type="button" onclick="changePeople('kids', 1)">＋</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">セット選択</h2>
+      <button type="button" class="reset-btn" onclick="resetSets()">すべて0にする</button>
+    </div>
+    <div id="setList"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">人気系統の内訳</h2>
+    </div>
+    <div id="categorySummary" class="cat-list"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">ネタ別貫数（多い順）</h2>
+    </div>
+    <div id="netaListContainer"></div>
+  </section>
+</main>
+
+<div class="bottom-bar">
+  <button type="button" class="btn-primary" onclick="copyOrderMemo()">注文メモをコピー</button>
+</div>
+
+<div id="toast" class="toast">注文メモをコピーしました</div>
+
+<script>
+  const SETS = [
+    {
+      id: 'otegoro8',
+      name: 'スシローお手頃セット8種',
+      piecesPerServing: 8,
+      servingsOptions: [1, 2, 3, 4, 5, 6],
+      defaultServing: 4,
+      defaultQty: 3,
+      neta: [
+        { name: 'まぐろ', cat: 'まぐろ系' },
+        { name: 'サーモン', cat: 'サーモン系' },
+        { name: 'ねぎまぐろ軍艦', cat: 'ねぎまぐろ' },
+        { name: 'えび', cat: 'えび系' },
+        { name: '生えび', cat: 'えび系' },
+        { name: 'いか', cat: 'その他' },
+        { name: '煮あなご', cat: 'その他' },
+        { name: 'たまご', cat: 'その他' }
+      ]
+    },
+    {
+      id: 'tokujo10',
+      name: '特上セット10種',
+      piecesPerServing: 10,
+      servingsOptions: [1, 2, 3, 4, 5, 6],
+      defaultServing: 3,
+      defaultQty: 2,
+      neta: [
+        { name: '中とろ', cat: 'まぐろ系' },
+        { name: 'まぐろ', cat: 'まぐろ系' },
+        { name: 'びん長まぐろ', cat: 'まぐろ系' },
+        { name: '生サーモン', cat: 'サーモン系' },
+        { name: '赤えび', cat: 'えび系' },
+        { name: '大えび', cat: 'えび系' },
+        { name: '活〆寒ぶり', cat: 'その他' },
+        { name: '活〆真鯛', cat: 'その他' },
+        { name: 'うなぎの蒲焼き', cat: 'その他' },
+        { name: 'たこ', cat: 'その他' }
+      ]
+    },
+    {
+      id: 'maguroSalmon',
+      name: 'まぐろサーモンセット4種',
+      piecesPerServing: 4,
+      servingsOptions: [1, 2, 3, 4, 5, 6],
+      defaultServing: 4,
+      defaultQty: 4,
+      neta: [
+        { name: '中とろ', cat: 'まぐろ系' },
+        { name: 'まぐろ', cat: 'まぐろ系' },
+        { name: 'サーモン', cat: 'サーモン系' },
+        { name: '焼とろサーモン', cat: 'サーモン系' }
+      ]
+    },
+    {
+      id: 'tokujo12',
+      name: '特上セット12種',
+      piecesPerServing: 12,
+      servingsOptions: [1, 2, 3, 4, 5, 6],
+      defaultServing: 4,
+      defaultQty: 0,
+      neta: [
+        { name: '中とろ', cat: 'まぐろ系' },
+        { name: 'まぐろ', cat: 'まぐろ系' },
+        { name: 'びん長まぐろ', cat: 'まぐろ系' },
+        { name: '生サーモン', cat: 'サーモン系' },
+        { name: '赤えび', cat: 'えび系' },
+        { name: '大えび', cat: 'えび系' },
+        { name: '活〆寒ぶり', cat: 'その他' },
+        { name: '活〆真鯛', cat: 'その他' },
+        { name: 'うなぎの蒲焼き', cat: 'その他' },
+        { name: 'たこ', cat: 'その他' },
+        { name: '上穴子', cat: 'その他' },
+        { name: '1貫かに身', cat: 'その他' }
+      ]
+    },
+    {
+      id: 'sushiro10',
+      name: 'スシローセット10種',
+      piecesPerServing: 10,
+      servingsOptions: [1, 2, 3, 4, 5, 6],
+      defaultServing: 4,
+      defaultQty: 0,
+      neta: [
+        { name: 'まぐろ', cat: 'まぐろ系' },
+        { name: 'サーモン', cat: 'サーモン系' },
+        { name: 'ねぎまぐろ軍艦', cat: 'ねぎまぐろ' },
+        { name: 'えび', cat: 'えび系' },
+        { name: 'いか', cat: 'その他' },
+        { name: '活〆寒ぶり', cat: 'その他' },
+        { name: 'えんがわ', cat: 'その他' },
+        { name: '焼とろサーモン', cat: 'サーモン系' },
+        { name: 'たまご', cat: 'その他' },
+        { name: 'いくら軍艦', cat: 'その他' }
+      ]
+    }
+  ];
+
+  const state = {
+    adults: 4,
+    kids: 6,
+    selections: {}
+  };
+
+  SETS.forEach(s => {
+    state.selections[s.id] = {
+      serving: s.defaultServing,
+      qty: s.defaultQty
+    };
+  });
+
+  function changePeople(type, delta) {
+    state[type] = Math.max(0, state[type] + delta);
+    if (state.adults + state.kids === 0) {
+      state[type] = 1;
+    }
+    render();
+  }
+
+  function changeServing(id, value) {
+    state.selections[id].serving = parseInt(value, 10);
+    render();
+  }
+
+  function changeQty(id, delta) {
+    state.selections[id].qty = Math.max(0, state.selections[id].qty + delta);
+    render();
+  }
+
+  function resetSets() {
+    SETS.forEach(s => {
+      state.selections[s.id].qty = 0;
+    });
+    render();
+  }
+
+  function render() {
+    const totalPeople = state.adults + state.kids;
+    document.getElementById('adultsCount').textContent = state.adults;
+    document.getElementById('kidsCount').textContent = state.kids;
+    document.getElementById('totalPeople').textContent = totalPeople;
+
+    const setListEl = document.getElementById('setList');
+    setListEl.innerHTML = SETS.map(s => {
+      const sel = state.selections[s.id];
+      const subPieces = s.piecesPerServing * sel.serving * sel.qty;
+      const optionsHtml = s.servingsOptions.map(opt =>
+        `<option value="${opt}" ${opt === sel.serving ? 'selected' : ''}>${opt}人前（${opt * s.piecesPerServing}貫）</option>`
+      ).join('');
+      return `
+        <div class="set-item">
+          <div class="set-top">
+            <span class="set-name">${s.name}</span>
+            <span class="set-sub">1人前 ${s.piecesPerServing}貫</span>
+          </div>
+          <div class="set-controls">
+            <select class="serving-select" onchange="changeServing('${s.id}', this.value)">
+              ${optionsHtml}
+            </select>
+            <div class="stepper">
+              <button type="button" onclick="changeQty('${s.id}', -1)">−</button>
+              <span class="count">${sel.qty}</span>
+              <button type="button" onclick="changeQty('${s.id}', 1)">＋</button>
+            </div>
+          </div>
+          ${sel.qty > 0 ? `<div class="set-subtotal">小計：${subPieces}貫（${sel.qty}皿）</div>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    let totalPieces = 0;
+    const netaMap = {};
+    const catMap = {
+      'まぐろ系': 0,
+      'サーモン系': 0,
+      'ねぎまぐろ': 0,
+      'えび系': 0,
+      'その他': 0
+    };
+
+    SETS.forEach(s => {
+      const sel = state.selections[s.id];
+      if (sel.qty <= 0) return;
+      const multiplier = sel.serving * sel.qty;
+      totalPieces += s.piecesPerServing * multiplier;
+      s.neta.forEach(n => {
+        if (!netaMap[n.name]) {
+          netaMap[n.name] = { name: n.name, cat: n.cat, qty: 0 };
+        }
+        netaMap[n.name].qty += multiplier;
+        catMap[n.cat] += multiplier;
+      });
+    });
+
+    const perPerson = totalPeople > 0 ? (totalPieces / totalPeople) : 0;
+    const perPlates = perPerson / 2;
+
+    document.getElementById('totalPieces').textContent = totalPieces;
+    document.getElementById('perPerson').textContent = perPerson.toFixed(1).replace(/\.0$/, '');
+    document.getElementById('perPersonPlates').textContent = perPlates.toFixed(1).replace(/\.0$/, '');
+
+    const badge = document.getElementById('volumeBadge');
+    if (totalPieces === 0) {
+      badge.textContent = '未選択';
+      badge.style.background = '#57534E';
+    } else if (perPerson < 12) {
+      badge.textContent = 'やや少なめ';
+      badge.style.background = '#B45309';
+    } else if (perPerson <= 18) {
+      badge.textContent = 'ちょうど良い';
+      badge.style.background = '#15803D';
+    } else if (perPerson <= 24) {
+      badge.textContent = 'たっぷり・十分';
+      badge.style.background = '#B91C1C';
+    } else {
+      badge.textContent = 'かなり多め';
+      badge.style.background = '#7F1D1D';
+    }
+
+    const catEl = document.getElementById('categorySummary');
+    if (totalPieces === 0) {
+      catEl.innerHTML = '<div class="empty-msg">セットの数量を選ぶと内訳が表示されます</div>';
+    } else {
+      const catOrder = ['まぐろ系', 'サーモン系', 'ねぎまぐろ', 'えび系', 'その他'];
+      catEl.innerHTML = catOrder.map(cat => {
+        const val = catMap[cat];
+        const pct = totalPieces > 0 ? Math.round((val / totalPieces) * 100) : 0;
+        const pp = totalPeople > 0 ? (val / totalPeople).toFixed(1) : '0';
+        return `
+          <div class="cat-row">
+            <div class="cat-head">
+              <span>${cat}</span>
+              <span>${val}貫（1人あたり ${pp}貫）</span>
+            </div>
+            <div class="cat-bar-bg">
+              <div class="cat-bar-fill" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const netaArr = Object.values(netaMap).sort((a, b) => b.qty - a.qty);
+    const netaEl = document.getElementById('netaListContainer');
+    if (netaArr.length === 0) {
+      netaEl.innerHTML = '<div class="empty-msg">選択されたネタはありません</div>';
+    } else {
+      const rows = netaArr.map(n => {
+        const pp = totalPeople > 0 ? (n.qty / totalPeople).toFixed(1) : '0';
+        return `
+          <tr>
+            <td>${n.name}<span class="neta-cat-tag">${n.cat}</span></td>
+            <td class="num qty">${n.qty}貫</td>
+            <td class="num">${pp}貫</td>
+          </tr>
+        `;
+      }).join('');
+      netaEl.innerHTML = `
+        <table class="neta-table">
+          <thead>
+            <tr>
+              <th>ネタ名</th>
+              <th class="num">合計</th>
+              <th class="num">1人目安</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+  }
+
+  function copyOrderMemo() {
+    const totalPeople = state.adults + state.kids;
+    let lines = ['【スシローお持ち帰り注文メモ】'];
+    lines.push(`人数：計${totalPeople}人（大人${state.adults}・子ども${state.kids}）`);
+    lines.push('---');
+    let totalPieces = 0;
+    SETS.forEach(s => {
+      const sel = state.selections[s.id];
+      if (sel.qty > 0) {
+        const p = s.piecesPerServing * sel.serving * sel.qty;
+        totalPieces += p;
+        lines.push(`・${s.name}（${sel.serving}人前）× ${sel.qty} ＝ ${p}貫`);
+      }
+    });
+    if (totalPieces === 0) {
+      showToast('セットを1つ以上選んでください');
+      return;
+    }
+    const perPerson = (totalPieces / totalPeople).toFixed(1).replace(/\.0$/, '');
+    lines.push('---');
+    lines.push(`合計：${totalPieces}貫（1人あたり約${perPerson}貫）`);
+
+    const text = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('注文メモをコピーしました'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('注文メモをコピーしました');
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  render();
+</script>
+</body>
+</html>
