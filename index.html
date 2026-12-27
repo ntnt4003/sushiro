@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>スシロー お持ち帰り貫数シミュレーター</title>
+<title>スシロー お持ち帰りシミュレーター</title>
 <style>
   :root {
     --bg: #F7F5F0;
@@ -507,7 +507,7 @@
       name: '特上セット10種',
       piecesPerServing: 10,
       servingsOptions: [1, 2, 3, 4, 5, 6],
-      defaultServing: 3,
+      defaultServing: 4,
       defaultQty: 2,
       neta: [
         { name: '中とろ', cat: 'まぐろ系' },
@@ -648,7 +648,7 @@
               <button type="button" onclick="changeQty('${s.id}', 1)">＋</button>
             </div>
           </div>
-          <div class="set-neta-list">ネタ：${netaNames}</div>
+          <div class="set-neta-list">${netaNames}</div>
           ${sel.qty > 0 ? `<div class="set-subtotal">小計：${subPieces}貫（${sel.qty}皿）</div>` : ''}
         </div>
       `;
